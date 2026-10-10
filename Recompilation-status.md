@@ -1,6 +1,6 @@
 # Recompilation status
 
-*Last updated: 2026-10-10 (R2: 49,071 functions run recompiled in the game).* What the [recompilation](Recompilation) has done so far, and what is
+*Last updated: 2026-10-10 (R2 done: every function generated, the game runs recompiled).* What the [recompilation](Recompilation) has done so far, and what is
 next.
 
 ## Milestones
@@ -9,8 +9,8 @@ next.
 |---|---|---|
 | R0 | Groundwork: function table, library labels, CPU profile, record and replay, native functions in the game | ✅ Done |
 | R1 | Recompiler prototype: generated C for the recorded functions, checked by replay | ✅ Done |
-| R2 | Coverage: every function generated; the game runs recompiled, the translator as fallback | 🟡 In progress |
-| R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | ⬜ |
+| R2 | Coverage: every function generated; the game runs recompiled, the translator as fallback | ✅ Done |
+| R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | 🟡 In progress |
 | R4 | Annotations: names, signatures and structs make the generated C readable | ⬜ |
 | R5 | The engine's graphics on Metal, at the libGnm boundary | ⬜ |
 
@@ -20,15 +20,17 @@ next.
 
 | | Progress | |
 |---|---|---|
-| Functions recompiled, running in the game | `████░░░░░░░░░░░░░░░░` 20.3% | 49,071 of 241,821 |
-| Instructions recompiled | `█████░░░░░░░░░░░░░░░` 27.2% | 3,063,245 of 11,268,132 |
-| Instructions in plain C (of those recompiled) | `████████████████████` 99.8% | 3,057,104 of 3,063,245 |
+| Functions recompiled, running in the game | `████████████████████` 99.7% | 240,995 of 241,821 |
+| Instructions recompiled | `███████████████████░` 93.0% | 10,484,493 of 11,268,132 |
+| Instructions in plain C (of those recompiled) | `████████████████████` 98.8% | 10,353,766 of 10,484,493 |
+| Speed recompiled, against the translator | `██████████████████░░` 92% | 55.2 FPS against ~60 |
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
 | Functions labelled by library | `█████████░░░░░░░░░░░` 44.1% | 106,659 of 241,821 |
 
-The recompiled functions are all those a 3-minute route through the Hunter's Dream runs; the rest
-are generated the same way once a route reaches them, or all at once. Every recompiled function
-runs in the game; the call-by-call checks cover the busiest, and the fuzzing covers every
+Every function is generated; the ones left to the translator are the 660 import stubs, the 130
+functions that call `setjmp`, and 36 the game's patches changed. Instructions recompiled count
+what control flow reaches; the rest is padding and code nothing reaches. Every recompiled function
+can run in the game; the call-by-call checks cover the busiest, and the fuzzing covers every
 instruction form the generator handles.
 
 ## Done so far
@@ -46,11 +48,15 @@ instruction form the generator handles.
 
 ## The recompiler today
 
-- **Generated C** for all 49,095 functions the game runs on a 3-minute route through the Hunter's
-  Dream (walking, fighting, menus): 3.06 million instructions, 99.8% of them in plain C. The whole
-  set builds in 3.5 minutes; a change rebuilds only the files it touches.
-- **In the game:** 49,071 of them run recompiled (24 that game patches changed stay with the
-  translator), at the translator's speed: 59.1 FPS, about 12 million recompiled calls a second.
+- **Generated C** for every function: 241,031 functions, 10.48 million instructions, 98.8% of them
+  in plain C. The whole game builds in 11.5 minutes into a 404 MB library; a change rebuilds only
+  the files it touches.
+- **In the game:** 240,995 functions run recompiled; the game plays at 55.2 FPS, about 12 million
+  recompiled calls a second. With only the functions a short route runs (49,071) it held 59.1 FPS:
+  the full library still costs some speed (R3).
+- **Imports:** calls of the PS4 libraries the runtime provides go from recompiled code straight to
+  them, 2.4 million a second; 1.45 million a second still enter the translator (the PS4 libc's own
+  code, and functions that hand their rest back).
 - **Correct:** recordings of 40 calls each for the 933 busiest functions: 911 match every call; the
   other 22 also fail when the original runs (they read the time stamp counter, or memory other
   threads change).
@@ -95,11 +101,13 @@ took half its time: no small set of functions dominates, so every function gets 
 
 ## Next
 
-1. Longer and more varied routes (other areas, bosses, travel, cutscenes) to cover more of the
-   241,821 functions (49,095 so far), then all of them.
-2. Known library code (zlib, Lua) matched against its sources: native versions and real names.
-3. Recompile at install time from the player's own copy, in the launcher.
-4. Speed: keep more in C, relax memory ordering where it is safe, measure the CPU time saved.
+1. Speed (R3): the wide-character libc calls in native code, jump tables as C `switch`es (fewer
+   hand-backs to the translator), hot functions together in the library; then measure CPU time,
+   not only frames.
+2. Longer and more varied routes (other areas, bosses, travel, cutscenes) to run more of the
+   recompiled code in the game.
+3. Known library code (zlib, Lua) matched against its sources: real names (R4).
+4. Recompile at install time from the player's own copy, in the launcher.
 
 ## Updating this page
 
