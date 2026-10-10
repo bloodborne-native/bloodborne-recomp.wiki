@@ -62,5 +62,5 @@ than a few written by hand.
 
 ## Updating this page
 
-Update the date, the milestone table, and the numbers: checks come from `tools/decomp/replay.sh`,
+Update the date, the milestone table, and the numbers: checks come from `tools/recomp/replay.sh`,
 calls a second from the game's log.
