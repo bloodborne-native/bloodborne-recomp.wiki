@@ -1,6 +1,6 @@
 # Recompilation status
 
-*Last updated: 2026-10-10 (R2: the 933 busiest functions run recompiled).* What the [recompilation](Recompilation) has done so far, and what is
+*Last updated: 2026-10-10 (R2: 49,071 functions run recompiled in the game).* What the [recompilation](Recompilation) has done so far, and what is
 next.
 
 ## Milestones
@@ -16,7 +16,10 @@ next.
 
 ## Done so far
 
-- **Function table:** 162,959 functions from the unwind tables, with their calls and strings.
+- **Function table:** 241,821 functions: 162,959 from the unwind tables, the rest found through
+  calls, jumps and code pointers (many small leaf functions have no unwind entry). Every piece of
+  code the game ran on a test route lies inside a known function.
+- **Imports named:** the game's 660 calls into the PS4 system libraries, by name.
 - **Library labels:** a first pass over the whole image (below).
 - **Profiles:** CPU time per function from the running game.
 - **Record and replay:** calls of up to 16 functions recorded at once, with no visible slowdown;
@@ -26,11 +29,12 @@ next.
 
 ## The recompiler today
 
-- **Generated C** for the 933 busiest functions: 222,285 instructions, 99.4% of them in plain C,
-  the rest one at a time in the interpreter.
-- **In the game:** all 933 run recompiled on every thread (8 that game patches changed stay with
-  the translator), at the translator's speed: 62.1 FPS against 61.9.
-- **Correct:** recordings of 40 calls per function: 911 of 933 functions match every call; the
+- **Generated C** for all 49,095 functions the game runs on a 3-minute route through the Hunter's
+  Dream (walking, fighting, menus): 3.06 million instructions, 99.8% of them in plain C. The whole
+  set builds in 3.5 minutes; a change rebuilds only the files it touches.
+- **In the game:** 49,071 of them run recompiled (24 that game patches changed stay with the
+  translator), at the translator's speed: 59.1 FPS, about 12 million recompiled calls a second.
+- **Correct:** recordings of 40 calls each for the 933 busiest functions: 911 match every call; the
   other 22 also fail when the original runs (they read the time stamp counter, or memory other
   threads change).
 - **Fuzzed:** every distinct instruction form in the game the generator handles (4,892 of them, at
@@ -65,12 +69,18 @@ next.
 In 20 s of play in the Hunter's Dream, 933 functions ran on the main thread and the busiest 145
 took half its time: no small set of functions dominates, so every function gets recompiled.
 
+- **setjmp and longjmp:** recompiled import stubs left the runtime's own return address where
+  `setjmp` saves it, and a later `longjmp` (the game's PNG reader) came back into a frame that was
+  gone. Import stubs and the 40 functions that call `setjmp` now stay with the translator, and
+  each call the runtime makes into the translator has its own return address.
+
 ## Next
 
-1. Generate every function of the game's and engine's code (162,959; 933 so far), and run the
-   game recompiled with the translator as the fallback.
-2. Recompile at install time from the player's own copy, in the launcher.
-3. Speed: keep more in C, relax memory ordering where it is safe, measure the CPU time saved.
+1. Longer and more varied routes (other areas, bosses, travel, cutscenes) to cover more of the
+   241,821 functions (49,095 so far), then all of them.
+2. Known library code (zlib, Lua) matched against its sources: native versions and real names.
+3. Recompile at install time from the player's own copy, in the launcher.
+4. Speed: keep more in C, relax memory ordering where it is safe, measure the CPU time saved.
 
 ## Updating this page
 
