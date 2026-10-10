@@ -6,5 +6,5 @@
 
 **Other repositories**
 
-- [bloodborne-runtime](https://github.com/PabloVSouza/bloodborne-runtime)
+- [bloodborne-runtime](https://github.com/PabloVSouza/bloodborne-runtime) ([wiki](https://github.com/PabloVSouza/bloodborne-runtime/wiki))
 - [bloodborne-mac](https://github.com/PabloVSouza/bloodborne-mac) ([wiki](https://github.com/PabloVSouza/bloodborne-mac/wiki))
