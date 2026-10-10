@@ -51,6 +51,10 @@ next.
 - **Speed:** recompiled code first ran at 51 FPS. A shared counter every thread added to, calls
   between recompiled functions going through the runtime, and instructions left to the
   interpreter cost the difference.
+- **setjmp and longjmp:** recompiled import stubs left the runtime's own return address where
+  `setjmp` saves it, and a later `longjmp` (the game's PNG reader) came back into a frame that was
+  gone. Import stubs and the 40 functions that call `setjmp` now stay with the translator, and
+  each call the runtime makes into the translator has its own return address.
 
 ## The game's code
 
@@ -64,15 +68,13 @@ next.
 | FMOD Ex 4.44.50 | ~6,400 | 1.3 MiB |
 | Lua, YEBIS, zlib | ~4,400 | 1.7 MiB |
 | Not labelled yet | ~56,300 | 10.4 MiB |
-| **Total** | **162,959** | **~40 MiB** |
+| **Total (unwind tables)** | **162,959** | **~40 MiB** |
+
+The labels cover the functions with unwind entries; the 78,862 found since (241,821 in all, mostly
+small leaf functions) are not labelled yet.
 
 In 20 s of play in the Hunter's Dream, 933 functions ran on the main thread and the busiest 145
 took half its time: no small set of functions dominates, so every function gets recompiled.
-
-- **setjmp and longjmp:** recompiled import stubs left the runtime's own return address where
-  `setjmp` saves it, and a later `longjmp` (the game's PNG reader) came back into a frame that was
-  gone. Import stubs and the 40 functions that call `setjmp` now stay with the translator, and
-  each call the runtime makes into the translator has its own return address.
 
 ## Next
 

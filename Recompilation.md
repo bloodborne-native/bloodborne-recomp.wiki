@@ -23,8 +23,9 @@ game loads. The project publishes the recompiler, never the game's code. *Unleas
 
 ## How it works
 
-1. **Find the functions.** The executable's unwind tables give every one of its 162,959 functions,
-   with exact boundaries. Source paths in its messages tell which library each belongs to: the
+1. **Find the functions.** The executable's unwind tables give 162,959 functions with exact
+   boundaries; following calls, jumps and code pointers finds the rest (241,821 in all, many of
+   them small leaf functions without unwind entries). Source paths in its messages tell which library each belongs to: the
    game, FromSoftware's engine (FD4, Dantelion2), or licensed middleware (Havok, FMOD, Scaleform,
    YEBIS, Lua).
 2. **Record.** While the game runs, calls of chosen functions are recorded: the memory they read,
