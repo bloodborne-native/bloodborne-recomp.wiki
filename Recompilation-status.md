@@ -7,8 +7,7 @@ next.
 
 | | Goal | Status |
 |---|---|---|
-| M0 | Function table, library labels, CPU profile, Ghidra, record and replay | ✅ Done |
-| M1 | Hand-written pilot: native functions in the game, checked by replay | ✅ Done (3 functions); stopped for the recompiler |
+| R0 | Groundwork: function table, library labels, CPU profile, record and replay, native functions in the game | ✅ Done |
 | R1 | Recompiler prototype: generated C for the recorded functions, checked by replay | 🟡 In progress |
 | R2 | Coverage: every function generated; the game runs recompiled, the translator as fallback | ⬜ |
 | R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | ⬜ |
@@ -22,12 +21,8 @@ next.
 - **Profiles:** CPU time per function from the running game.
 - **Record and replay:** calls of up to 16 functions recorded at once, with no visible slowdown;
   the originals replay exactly.
-- **Native functions in the game:** a library of native functions is loaded at start
-  (`BB_NATIVE_LIB`) and called straight from translated code, at no measurable cost. The
-  recompiler's output uses the same path.
-- **Hand-written pilot (private):** three functions (a bit field, a box-against-frustum test, a
-  mutex release) match all 150 of their recorded calls and run in the game, about 250,000 calls a
-  second. They stay private, as references for the generated code.
+- **Native functions in the game:** a library of native functions is loaded at start and called
+  straight from translated code, at no measurable cost; the recompiler's output uses this path.
 
 ## Recorded functions
 
@@ -50,13 +45,12 @@ next.
 | **Total** | **162,959** | **~40 MiB** |
 
 In 20 s of play in the Hunter's Dream, 933 functions ran on the main thread and the busiest 145
-took half its time: no small set of functions dominates, so every function gets generated rather
-than a few written by hand.
+took half its time: no small set of functions dominates, so every function gets recompiled.
 
 ## Next
 
 1. The recompiler prototype (`bbrecomp`): C for the recorded functions, checked by replay,
-   measured against the translator and the hand-written versions.
+   measured against the translator.
 2. Integer instructions and flags in C, then vector instructions.
 3. Every function generated, and the game running recompiled.
 

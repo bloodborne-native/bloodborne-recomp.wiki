@@ -15,15 +15,10 @@ The project builds a **recompiler**: a tool that runs on the player's Mac, reads
 game loads. The project publishes the recompiler, never the game's code. *Unleashed Recompiled*
 (Sonic Unleashed) and N64Recomp work this way.
 
-Why not publish a decompilation, as was done for Mario 64? Decompiled code is a translation of the
-game's copyrighted code; publishing it publishes a derivative of Sony's code, and Sony acts
-against Bloodborne projects. The Mario 64 decompilation has been tolerated by Nintendo, never
-cleared by a court. A recompiler keeps everything this project publishes its own work.
-
 | Public | Never published |
 |---|---|
-| The recompiler, its runtime, the translator | The game's code, decompiled or generated |
-| Record and replay, profiling and analysis tools | Hand-written native versions of game functions |
+| The recompiler, its runtime, the translator | The game's code |
+| Record and replay, profiling and analysis tools | |
 | Annotations: function names, signatures, struct layouts | |
 
 ## How it works
