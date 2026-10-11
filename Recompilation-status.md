@@ -1,6 +1,6 @@
 # Recompilation status
 
-*Last updated: 2026-10-10 (R2 done: every function generated, the game runs recompiled).* What the [recompilation](Recompilation) has done so far, and what is
+*Last updated: 2026-10-11 (R5 started in bloodborne-runtime: the native renderer's scoping).* What the [recompilation](Recompilation) has done so far, and what is
 next.
 
 ## Milestones
@@ -12,7 +12,7 @@ next.
 | R2 | Coverage: every function generated; the game runs recompiled, the translator as fallback | ✅ Done |
 | R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | 🟡 In progress |
 | R4 | Annotations: names, signatures and structs make the generated C readable | ⬜ |
-| R5 | The engine's graphics on Metal, at the libGnm boundary | ⬜ |
+| R5 | The engine's graphics on each platform's own GPU API: [native renderer](https://github.com/bloodborne-native/bloodborne-runtime/wiki/Native-renderer) (bloodborne-runtime) | 🟡 Started: scoping done |
 
 ## Progress
 

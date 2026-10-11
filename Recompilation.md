@@ -1,8 +1,9 @@
 # Recompilation
 
 The long-term goal of the project: the game's own code running as native arm64 code, compiled
-ahead of time, and in the end the engine's graphics drawing with Metal directly instead of going
-through PS4 command buffers, shadPS4 and MoltenVK.
+ahead of time, and in the end the engine's graphics drawn with each platform's own GPU API (Vulkan,
+Metal) instead of PS4 command buffers translated while the game runs
+([native renderer](https://github.com/bloodborne-native/bloodborne-runtime/wiki/Native-renderer)).
 
 **Progress:** [Recompilation status](Recompilation-status) · **Technical plan:**
 [docs/RECOMPILATION.md](https://github.com/bloodborne-native/bloodborne-recomp/blob/main/docs/RECOMPILATION.md) ·
