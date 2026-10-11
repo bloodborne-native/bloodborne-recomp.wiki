@@ -5,8 +5,8 @@ ahead of time, and in the end the engine's graphics drawing with Metal directly 
 through PS4 command buffers, shadPS4 and MoltenVK.
 
 **Progress:** [Recompilation status](Recompilation-status) · **Technical plan:**
-[docs/RECOMPILATION.md](https://github.com/PabloVSouza/bloodborne-recomp/blob/main/docs/RECOMPILATION.md) ·
-**Code:** [bloodborne-recomp](https://github.com/PabloVSouza/bloodborne-recomp)
+[docs/RECOMPILATION.md](https://github.com/bloodborne-native/bloodborne-recomp/blob/main/docs/RECOMPILATION.md) ·
+**Code:** [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp)
 
 ## A recompiler, run on your own copy
 

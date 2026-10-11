@@ -9,6 +9,6 @@ the recompiled code stands on.
 - [Recompilation status](Recompilation-status): milestones and progress.
 - [Native arm64](Native-arm64): bbcpu, the translator.
 
-Code and technical plan: [bloodborne-recomp](https://github.com/PabloVSouza/bloodborne-recomp) ·
-the game side: [bloodborne-runtime](https://github.com/PabloVSouza/bloodborne-runtime) · the macOS
-app: [bloodborne-mac](https://github.com/PabloVSouza/bloodborne-mac).
+Code and technical plan: [bloodborne-recomp](https://github.com/bloodborne-native/bloodborne-recomp) ·
+the game side: [bloodborne-runtime](https://github.com/bloodborne-native/bloodborne-runtime) · the macOS
+app: [bloodborne-mac](https://github.com/bloodborne-native/bloodborne-mac).
