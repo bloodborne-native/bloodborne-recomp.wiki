@@ -16,22 +16,22 @@ next.
 
 ## Progress
 
-*2026-10-10.* The game's executable has 241,821 functions, about 11.3 million instructions.
+*2026-10-24.* The game's executable has 241,821 functions, about 11.3 million instructions.
 
 | | Progress | |
 |---|---|---|
-| Functions recompiled, running in the game | `████████████████████` 99.7% | 240,995 of 241,821 |
-| Instructions recompiled | `███████████████████░` 93.0% | 10,484,493 of 11,268,132 |
-| Instructions in plain C (of those recompiled) | `████████████████████` 98.8% | 10,353,766 of 10,484,493 |
-| Speed recompiled, against the translator | `██████████████████░░` 92% | 55.2 FPS against ~60 |
+| Functions recompiled, running in the game | `████████████████████` 99.6% | 240,973 of 241,821 |
+| Instructions recompiled | `███████████████████░` 95.3% | 10,743,599 of 11,268,132 |
+| Instructions in plain C (of those recompiled) | `████████████████████` 99.1% | 10,641,693 of 10,743,599 |
+| CPU time recompiled, against the translator | `████████████████████` 98% | 420% of one core against 428% |
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
-| Functions labelled by library | `█████████░░░░░░░░░░░` 44.1% | 106,659 of 241,821 |
+| Functions labelled by library (2026-10-24) | `█████████████░░░░░░░` 62.7% | 151,562 of 241,821 |
 
 Every function is generated; the ones left to the translator are the 660 import stubs, the 130
-functions that call `setjmp`, and 36 the game's patches changed. Instructions recompiled count
-what control flow reaches; the rest is padding and code nothing reaches. Every recompiled function
-can run in the game; the call-by-call checks cover the busiest, and the fuzzing covers every
-instruction form the generator handles.
+functions that call `setjmp`, and 58 that the game's patches (56) or the runtime's live switches
+(2) change. Instructions recompiled count what control flow reaches; the rest is padding and code
+nothing reaches. Every recompiled function can run in the game; the call-by-call checks cover the
+busiest, and the fuzzing covers every instruction form the generator handles.
 
 ## Done so far
 
@@ -39,7 +39,7 @@ instruction form the generator handles.
   calls, jumps and code pointers (many small leaf functions have no unwind entry). Every piece of
   code the game ran on a test route lies inside a known function.
 - **Imports named:** the game's 660 calls into the PS4 system libraries, by name.
-- **Library labels:** a first pass over the whole image (below).
+- **Library labels:** 62.7% of the functions, 83.8% of the code (below).
 - **Profiles:** CPU time per function from the running game.
 - **Record and replay:** calls of up to 16 functions recorded at once, with no visible slowdown;
   the originals replay exactly.
@@ -48,12 +48,15 @@ instruction form the generator handles.
 
 ## The recompiler today
 
-- **Generated C** for every function: 241,031 functions, 10.48 million instructions, 98.8% of them
+- **Generated C** for every function: 241,031 functions, 10.74 million instructions, 99.1% of them
   in plain C. The whole game builds in 11.5 minutes into a 404 MB library; a change rebuilds only
   the files it touches.
-- **In the game:** 240,995 functions run recompiled; the game plays at 55.2 FPS, about 12 million
-  recompiled calls a second. With only the functions a short route runs (49,071) it held 59.1 FPS:
-  the full library still costs some speed (R3).
+- **In the game:** 240,973 functions run recompiled; standing in the Hunter's Dream the game plays
+  at 57–59 FPS (59.1 with the translator alone; the frame rate is bound by rendering).
+- **CPU time:** the library takes the same CPU time as the translator, at the same frame rate
+  (420% of one core against 428% in the Hunter's Dream, 2026-10-24). It took 28% more before the
+  lookup of recompiled functions became one flat table, and 14% more before the instructions the
+  generated C left to the interpreter (11.8 million a second there) got C of their own.
 - **Imports:** calls of the PS4 libraries the runtime provides go from recompiled code straight to
   them, 2.4 million a second; 1.45 million a second still enter the translator (the PS4 libc's own
   code, and functions that hand their rest back).
@@ -83,27 +86,30 @@ instruction form the generator handles.
 
 | Library | Functions | Code |
 |---|---:|---:|
-| Game (`SPRJ`) | ~31,000 | 6.5 MiB |
-| Havok 2014.1 | ~24,700 | 9.2 MiB |
-| Dantelion2 (FromSoftware core library) | ~17,400 | 4.7 MiB |
-| Scaleform GFx (menus, HUD) | ~12,300 | 3.2 MiB |
-| FD4 (FromSoftware engine) | ~9,600 | 2.9 MiB |
-| FMOD Ex 4.44.50 | ~6,400 | 1.3 MiB |
-| Lua, YEBIS, zlib | ~4,400 | 1.7 MiB |
-| Not labelled yet | ~56,300 | 10.4 MiB |
-| **Total (unwind tables)** | **162,959** | **~40 MiB** |
+| Game (`SPRJ`) | ~37,100 | 7.8 MiB |
+| Dantelion2 (FromSoftware core library) | ~35,800 | 7.4 MiB |
+| Havok 2014.1 | ~28,500 | 9.7 MiB |
+| Scaleform GFx (menus, HUD) | ~20,700 | 4.2 MiB |
+| FD4 (FromSoftware engine) | ~16,400 | 4.1 MiB |
+| FMOD Ex 4.44.50 | ~7,200 | 1.4 MiB |
+| Lua, YEBIS, zlib, other source paths | ~5,900 | 1.9 MiB |
+| Not labelled yet | ~90,300 | 7.1 MiB |
+| **Total** | **241,821** | **~44 MiB** |
 
-The labels cover the functions with unwind entries; the 78,862 found since (241,821 in all, mostly
-small leaf functions) are not labelled yet.
+The labels (2026-10-24) start from source paths and messages and spread to the functions between
+two of one library, then through vtables, callers and callees. Hiding a tenth of them and spreading
+again gives back 96.4% the same (`tools/recomp/label.py --check`). The 90,259 left are small
+(median 18 bytes).
 
 In 20 s of play in the Hunter's Dream, 933 functions ran on the main thread and the busiest 145
 took half its time: no small set of functions dominates, so every function gets recompiled.
 
 ## Next
 
-1. Speed (R3): the wide-character libc calls in native code, jump tables as C `switch`es (fewer
-   hand-backs to the translator), hot functions together in the library; then measure CPU time,
-   not only frames.
+1. Speed (R3), cheaper than the translator: the runtime between recompiled functions (`rc_call`,
+   the registers copied around every call), the wide-character libc calls in native code, jump
+   tables as C `switch`es (fewer hand-backs to the translator), hot functions together in the
+   library; then measure CPU time, not only frames.
 2. Longer and more varied routes (other areas, bosses, travel, cutscenes) to run more of the
    recompiled code in the game.
 3. Known library code (zlib, Lua) matched against its sources: real names (R4).

@@ -51,22 +51,22 @@ The recompiled code is produced on the player's machine from their copy, and sta
 
 ## Progress
 
-*2026-10-10.* The game's executable has 241,821 functions, about 11.3 million instructions.
+*2026-10-24.* The game's executable has 241,821 functions, about 11.3 million instructions.
 
 | | Progress | |
 |---|---|---|
-| Functions recompiled, running in the game | `████████████████████` 99.7% | 240,995 of 241,821 |
-| Instructions recompiled | `███████████████████░` 93.0% | 10,484,493 of 11,268,132 |
-| Instructions in plain C (of those recompiled) | `████████████████████` 98.8% | 10,353,766 of 10,484,493 |
-| Speed recompiled, against the translator | `██████████████████░░` 92% | 55.2 FPS against ~60 |
+| Functions recompiled, running in the game | `████████████████████` 99.6% | 240,973 of 241,821 |
+| Instructions recompiled | `███████████████████░` 95.3% | 10,743,599 of 11,268,132 |
+| Instructions in plain C (of those recompiled) | `████████████████████` 99.1% | 10,641,693 of 10,743,599 |
+| CPU time recompiled, against the translator | `████████████████████` 98% | 420% of one core against 428% |
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
-| Functions labelled by library | `█████████░░░░░░░░░░░` 44.1% | 106,659 of 241,821 |
+| Functions labelled by library (2026-10-24) | `█████████████░░░░░░░` 62.7% | 151,562 of 241,821 |
 
 Every function is generated; the ones left to the translator are the 660 import stubs, the 130
-functions that call `setjmp`, and 36 the game's patches changed. Instructions recompiled count
-what control flow reaches; the rest is padding and code nothing reaches. Every recompiled function
-can run in the game; the call-by-call checks cover the busiest, and the fuzzing covers every
-instruction form the generator handles.
+functions that call `setjmp`, and 58 that the game's patches (56) or the runtime's live switches
+(2) change. Instructions recompiled count what control flow reaches; the rest is padding and code
+nothing reaches. Every recompiled function can run in the game; the call-by-call checks cover the
+busiest, and the fuzzing covers every instruction form the generator handles.
 
 ## The recompiler
 
@@ -82,10 +82,12 @@ again only the files whose C changed:
   reads). Vector registers stay in the CPU state, so vector instructions need no spill.
 - Memory accesses keep x86's ordering between threads (acquire/release), as the translator's do,
   the stack's too: the game's jobs write into their creator's stack.
-- In C: moves, integer arithmetic and logic (with carry), shifts, multiplies, bit tests,
-  conditional sets and moves, locked operations (compare-and-exchange loops), and the common
-  SSE/AVX moves, arithmetic, dot products, blends, inserts and extracts, conversions, bitwise
-  operations, compares, shifts and shuffles, each as the interpreter does it. Anything else runs in the interpreter, one instruction at a
+- In C: moves, integer arithmetic and logic (with carry), shifts and rotates, multiplies and
+  divisions, bit tests, scans and counts, BMI1, byte swaps, `rdtsc`, conditional sets and moves,
+  exchanges, locked operations (compare-and-exchange loops), and the common SSE/AVX moves,
+  arithmetic, dot products, blends, inserts and extracts, conversions, bitwise operations,
+  compares, shifts, shuffles, packs, unpacks and rounding, each as the interpreter does
+  it. A division that faults runs in the interpreter, as does anything else, one instruction at a
   time, so the output is complete from the start.
 - An indirect jump to an unknown place goes back to the translator; a jump out of the function is
   a tail call.
@@ -157,9 +159,9 @@ All write to `out/recomp/`.
 | Tool | What it does |
 |---|---|
 | `tools/recomp/scan.c` | Every function: the unwind tables (exact start and size), then what calls, jumps and code pointers reach (decoded by following control flow); `functions.tsv`, `calls.tsv`, `slots.tsv`, `strings.tsv` |
-| `tools/recomp/pointers.py` | The code addresses relocations put into data (`pointers.txt`), for `scan.c` |
+| `tools/recomp/pointers.py` | The code addresses relocations put into data (`pointers.txt`), for `scan.c`, and where each is stored (`pointer_slots.tsv`), for `label.py` |
 | `tools/recomp/imports.py` | The import stubs by name (`imports.tsv`) |
-| `tools/recomp/label.py` | The library of each function (`modules.tsv`), from source paths and messages, spread to neighbours |
+| `tools/recomp/label.py` | The library of each function (`modules.tsv`), from source paths and messages, spread to neighbours, vtables, callers and callees (`--check`: their agreement) |
 | `tools/recomp/profile.py` | CPU time per function and library from a macOS `sample` (`profile.tsv`) |
 | `tools/recomp/inspect.sh` | Ghidra's view of chosen functions (`c/<offset>.c`, `.s`), for analysis and annotations |
 | `BB_RECORD` (`src/cpu/record.c`) | Calls of chosen functions recorded in the game (`records/<offset>.rec`) |
@@ -224,22 +226,30 @@ job loop (`0x21b8710`) matches on 31 of 50; 18 of the others had other threads' 
 162,959 functions with unwind information (median 80 bytes), about 10 million instructions;
 241,821 functions in all with those found through calls, jumps and code pointers (about 11.3
 million instructions). No
-C++ RTTI. About 500 source paths in assertion and log messages name the libraries:
+C++ RTTI. About 500 source paths in assertion and log messages name the libraries
+(`tools/recomp/label.py`, 2026-10-24, all 241,821 functions):
 
 | Library | Functions | Code | Known by |
 |---|---:|---:|---|
-| Game (`SPRJ\Source\SPRJ\Source\Game`, `Sys`) | ~31,000 | 6.5 MiB | source paths |
-| Havok 2014.1 (physics, AI, cloth) | ~24,700 | 9.2 MiB | source paths, names |
-| Dantelion2 (FromSoftware's core library) | ~17,400 | 4.7 MiB | source paths |
-| Scaleform GFx (menus, HUD) | ~12,300 | 3.2 MiB | messages |
-| FD4 (FromSoftware's engine) | ~9,600 | 2.9 MiB | source paths, names |
-| FMOD Ex 4.44.50 | ~6,400 | 1.3 MiB | source paths |
-| Lua (LuaPlus) | ~2,200 | 0.9 MiB | source paths |
-| YEBIS (post-processing) | ~2,200 | 0.8 MiB | source paths |
-| Not labelled yet | ~56,300 | 10.4 MiB | |
+| Game (`SPRJ\Source\SPRJ\Source\Game`, `Sys`) | ~37,100 | 7.8 MiB | source paths |
+| Dantelion2 (FromSoftware's core library) | ~35,800 | 7.4 MiB | source paths |
+| Havok 2014.1 (physics, AI, cloth) | ~28,500 | 9.7 MiB | source paths, names |
+| Scaleform GFx (menus, HUD) | ~20,700 | 4.2 MiB | messages |
+| FD4 (FromSoftware's engine) | ~16,400 | 4.1 MiB | source paths, names |
+| FMOD Ex 4.44.50 | ~7,200 | 1.4 MiB | source paths |
+| Lua (LuaPlus) | ~3,000 | 1.0 MiB | source paths |
+| YEBIS (post-processing) | ~2,400 | 0.8 MiB | source paths |
+| zlib | 44 | 34 KiB | messages |
+| Other paths | 454 | 0.1 MiB | source paths of no library above |
+| Not labelled yet | ~90,300 | 7.1 MiB | |
 
-The labels are a first pass: a library's code is found by the paths in its own messages and the
-functions between them, so the boundaries between game, FD4 and Dantelion2 are approximate.
+The labels start from the paths and messages (5,742 functions) and spread from there: to the
+functions between two of the same library (109,686), then to the other entries of a vtable
+(25,116) and to functions whose callers or callees all belong to one library (11,018). Labelled
+functions hold 83.8% of the code. Hiding a tenth of the labels and running the last step again
+gives back 7,158 of 11,497, 96.4% of them the same: the steps agree with each other, but the
+boundaries between game, FD4 and Dantelion2 stay approximate. The functions left are small
+(median 18 bytes) and most have no direct caller (84,456).
 
 ## Where the CPU time goes
 
@@ -247,3 +257,18 @@ Profiles in the Hunter's Dream (2026-10-10): the game's main thread is about 95%
 cutscene and spread thin in play (933 functions ran in 20 s; the busiest 145 take half of the
 time; the job loop is the largest at 7.3%). No small set of functions dominates, so the CPU side
 gets faster by recompiling all of them, which R2 did; R3 makes that code cheaper.
+
+CPU time (2026-10-24, M3 Pro, standing in the Hunter's Dream at about 730 draws a frame,
+`ps -o cputime=` over 30 s): the translator alone takes 418–429% of one core, the full library
+411–426% (three runs, mean 420%), the same within the runs' spread. Two changes got it there. The
+lookup of recompiled functions became one flat table (529–539% before, 469–485% after): its 16,384
+chained buckets held about 15 functions each, and every indirect call walked them. Then the
+instructions the generated C still left to the interpreter got C of their own: a counter in the
+runtime's single-step path found 11.8 million of them a second in this scene, 98% of them about
+20 mnemonics (`vpshufb`, `tzcnt`, `idiv`, `mul`, `vmovlps`, `vextractf128`, `lzcnt`, `bextr`,
+`rdtsc`, `andn`, `rol`, the `vpunpck` family, `blsr`, `div`, `vcvtsd2ss`, `vptest`, `vroundss`),
+on the FMOD mixer, the render thread and an unnamed thread most. In C they leave about 36,000 a
+second (string moves and `mfence`). In a `sample`, the game's code costs the same recompiled as
+translated (about 3.1 cores); what is left in the runtime is `rc_call`, the path of indirect calls
+and calls into the translator (a second: 4.3 million calls reach recompiled functions through the
+runtime, 990,000 go into the translator, 1.75 million straight to host imports).
