@@ -23,7 +23,7 @@ next.
 | Functions recompiled, running in the game | `████████████████████` 99.6% | 240,973 of 241,821 |
 | Instructions recompiled | `███████████████████░` 95.3% | 10,743,599 of 11,268,132 |
 | Instructions in plain C (of those recompiled) | `████████████████████` 99.1% | 10,641,693 of 10,743,599 |
-| CPU time recompiled, against the translator | `████████████████████` 98% | 420% of one core against 428% |
+| CPU time recompiled, against the translator | `█████████████████░░░` 86% | 344% of one core against 402% (1st Floor Sickroom), 357% against 392% (Cathedral Ward) |
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
 | Functions labelled by library (2026-10-24) | `█████████████░░░░░░░` 62.7% | 151,562 of 241,821 |
 
@@ -53,10 +53,13 @@ busiest, and the fuzzing covers every instruction form the generator handles.
   the files it touches.
 - **In the game:** 240,973 functions run recompiled; standing in the Hunter's Dream the game plays
   at 57–59 FPS (59.1 with the translator alone; the frame rate is bound by rendering).
-- **CPU time:** the library takes the same CPU time as the translator, at the same frame rate
-  (420% of one core against 428% in the Hunter's Dream, 2026-10-24). It took 28% more before the
-  lookup of recompiled functions became one flat table, and 14% more before the instructions the
-  generated C left to the interpreter (11.8 million a second there) got C of their own.
+- **CPU time:** the library takes less CPU time than the translator, at the same frame rate:
+  344% of one core against 402% at the 1st Floor Sickroom lamp (about 1,283 draws a frame), 357%
+  against 392% in Cathedral Ward (about 1,660 draws; 2026-10-25). Copying only the registers that
+  need it around calls took 29 points, `rc_call` without per-call checks 4; before the vector
+  registers moved into the generated functions' locals it took 409% at the Sickroom; before that, 28% more until the lookup of
+  recompiled functions became one flat table, and 14% more until the instructions the generated C
+  left to the interpreter (11.8 million a second) got C of their own.
 - **Imports:** calls of the PS4 libraries the runtime provides go from recompiled code straight to
   them, 2.4 million a second; 1.45 million a second still enter the translator (the PS4 libc's own
   code, and functions that hand their rest back).
@@ -106,10 +109,10 @@ took half its time: no small set of functions dominates, so every function gets 
 
 ## Next
 
-1. Speed (R3), cheaper than the translator: the runtime between recompiled functions (`rc_call`,
-   the registers copied around every call), the wide-character libc calls in native code, jump
-   tables as C `switch`es (fewer hand-backs to the translator), hot functions together in the
-   library; then measure CPU time, not only frames.
+1. Speed (R3), cheaper still: x86 ordering around vector loads and stores (relaxing it entirely
+   measured 311% against 407%: the ceiling), kills for vector registers in the register sync,
+   acquire/release on stack accesses, the wide-character libc calls in native code; measure CPU
+   time, not only frames.
 2. Longer and more varied routes (other areas, bosses, travel, cutscenes) to run more of the
    recompiled code in the game.
 3. Known library code (zlib, Lua) matched against its sources: real names (R4).
