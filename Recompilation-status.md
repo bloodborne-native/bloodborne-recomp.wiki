@@ -10,13 +10,13 @@ next.
 | R0 | Groundwork: function table, library labels, CPU profile, record and replay, native functions in the game | ✅ Done |
 | R1 | Recompiler prototype: generated C for the recorded functions, checked by replay | ✅ Done |
 | R2 | Coverage: every function generated; the game runs recompiled, the translator as fallback | ✅ Done |
-| R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | 🟡 In progress |
+| R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | ✅ Done: 99.1% of instructions in C; 14% less CPU time than the translator at the same frame rate |
 | R4 | Annotations: names, signatures and structs make the generated C readable | ⬜ |
-| R5 | The engine's graphics on each platform's own GPU API: [native renderer](https://github.com/bloodborne-native/bloodborne-runtime/wiki/Native-renderer) (bloodborne-runtime) | 🟡 N1 closed; N5 (Metal backend): the frame draws through Metal behind an experimental renderer option |
+| R5 | The engine's graphics on each platform's own GPU API: [native renderer](https://github.com/bloodborne-native/bloodborne-runtime/wiki/Native-renderer) (bloodborne-runtime) | 🟡 N1 and N4 done; N5 (Metal backend): the default renderer on macOS, acceptance pending |
 
 ## Progress
 
-*2026-10-24.* The game's executable has 241,821 functions, about 11.3 million instructions.
+*2026-10-25.* The game's executable has 241,821 functions, about 11.3 million instructions.
 
 | | Progress | |
 |---|---|---|
@@ -109,10 +109,10 @@ took half its time: no small set of functions dominates, so every function gets 
 
 ## Next
 
-1. Speed (R3), cheaper still: x86 ordering around vector loads and stores (relaxing it entirely
-   measured 311% against 407%: the ceiling), kills for vector registers in the register sync,
-   acquire/release on stack accesses, the wide-character libc calls in native code; measure CPU
-   time, not only frames.
+1. R3's follow-ups, none needed for play: plain accesses to a function's own frame when no
+   other thread can reach it (relaxing all ordering measured 311% against 407%: the ceiling);
+   the calls that still go into the translator (about 565,000 a second at the Sickroom); the
+   library's 0.5 FPS under the translator at the Sickroom. Measure CPU time, not only frames.
 2. Longer and more varied routes (other areas, bosses, travel, cutscenes) to run more of the
    recompiled code in the game.
 3. Known library code (zlib, Lua) matched against its sources: real names (R4).
