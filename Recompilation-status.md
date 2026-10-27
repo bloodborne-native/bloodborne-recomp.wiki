@@ -109,14 +109,17 @@ took half its time: no small set of functions dominates, so every function gets 
 
 ## Next
 
-1. R3's follow-ups, none needed for play: plain accesses to a function's own frame when no
-   other thread can reach it (relaxing all ordering measured 311% against 407%: the ceiling);
-   the calls that still go into the translator (about 565,000 a second at the Sickroom); the
-   library's 0.5 FPS under the translator at the Sickroom. Measure CPU time, not only frames.
-2. Longer and more varied routes (other areas, bosses, travel, cutscenes) to run more of the
+The order decided for after 0.9.0 final ([the app's roadmap](https://github.com/bloodborne-native/bloodborne-mac/wiki/Roadmap), section 8):
+
+1. Recompile at install time from the player's own copy, in the launcher: a downloaded LLVM
+   toolchain (deleted after the build), a progress bar, Translated stays the default.
+2. R4 aimed at the engine's render boundary (for the native renderer's N6), then its
+   synchronization primitives and the hottest functions' signatures.
+3. Alongside, in the generator: flags only where they are read, a function's own frame as host
+   locals, ordering kept only for the engine's synchronization (R3's follow-ups; relaxing all
+   ordering measured 311% against 407%: the ceiling). Measure CPU time, not only frames.
+4. Longer and more varied routes (other areas, bosses, travel, cutscenes) to run more of the
    recompiled code in the game.
-3. Known library code (zlib, Lua) matched against its sources: real names (R4).
-4. Recompile at install time from the player's own copy, in the launcher.
 
 ## Updating this page
 
