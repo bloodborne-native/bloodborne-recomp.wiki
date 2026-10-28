@@ -11,7 +11,7 @@ next.
 | R1 | Recompiler prototype: generated C for the recorded functions, checked by replay | ✅ Done |
 | R2 | Coverage: every function generated; the game runs recompiled, the translator as fallback | ✅ Done |
 | R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | ✅ Done: 99.1% of instructions in C; 14% less CPU time than the translator at the same frame rate |
-| R4 | Annotations: names, signatures and structs make the generated C readable | ⬜ |
+| R4 | Annotations: names, signatures and structs make the generated C readable; the engine's render functions first, for the native renderer's N6 | 🟡 Started: the annotation file and the generator's use of it; libGnm's command buffer methods named |
 | R5 | The engine's graphics on each platform's own GPU API: [native renderer](https://github.com/bloodborne-native/bloodborne-runtime/wiki/Native-renderer) (bloodborne-runtime) | 🟡 N1 and N4 done; N5 (Metal backend): the default renderer on macOS, acceptance pending |
 
 ## Progress
@@ -26,6 +26,7 @@ next.
 | CPU time recompiled, against the translator | `█████████████████░░░` 86% | 344% of one core against 402% (1st Floor Sickroom), 360% against 397% (Cathedral Ward, 2026-10-27) |
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
 | Functions labelled by library (2026-10-24) | `█████████████░░░░░░░` 62.7% | 151,562 of 241,821 |
+| Functions named (R4, 2026-10-28) | `░░░░░░░░░░░░░░░░░░░░` 0.03% | 80 of 241,821 (libGnm's command buffer methods) |
 
 Every function is generated; the ones left to the translator are the 660 import stubs, the 130
 functions that call `setjmp`, and 58 that the game's patches (56) or the runtime's live switches
