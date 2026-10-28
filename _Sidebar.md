@@ -2,11 +2,10 @@
 
 **Documentation**
 
+- [Recompilation status](Recompilation-status)
 - [Recompilation](Recompilation)
 - [Native arm64](Native-arm64)
 - [Credits and licenses](Credits-and-licenses)
-
-- [Recompilation status](Recompilation-status)
 
 **Repositories**
 
