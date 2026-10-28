@@ -11,7 +11,7 @@ next.
 | R1 | Recompiler prototype: generated C for the recorded functions, checked by replay | ✅ Done |
 | R2 | Coverage: every function generated; the game runs recompiled, the translator as fallback | ✅ Done |
 | R3 | Speed: integer, flags and vector instructions in C; memory ordering relaxed where safe | ✅ Done: 99.1% of instructions in C; 14% less CPU time than the translator at the same frame rate |
-| R4 | Annotations: names, signatures and structs make the generated C readable; the engine's render functions first, for the native renderer's N6 | 🟡 56% `███████████░░░░░░░░░` (by its steps, [Recompilation](Recompilation#annotations)): 148 functions named and the engine's draw state, shaders, models, meshes, materials and shader programs described (`annotations/`); the draw paths counted in the game (mesh draw, deferred lighting, upload-ring draw); next: the compute passes, then R4.4 and R4.5 |
+| R4 | Annotations: names, signatures and structs make the generated C readable; the engine's render functions first, for the native renderer's N6 | 🟡 60% `████████████░░░░░░░░` (by its steps, [Recompilation](Recompilation#annotations)): 156 functions named and the engine's draw state, shaders, models, meshes, materials and shader programs described (`annotations/`); the draw paths counted in the game (mesh draw, deferred lighting, upload-ring draw); next: R4.4 (synchronization primitives) and R4.5 (the hottest signatures) |
 | R5 | The engine's graphics on each platform's own GPU API: [native renderer](https://github.com/bloodborne-native/bloodborne-runtime/wiki/Native-renderer) (bloodborne-runtime) | 🟡 N1 and N4 done; N5 (Metal backend): the default renderer on macOS, acceptance pending |
 
 ## Progress
@@ -26,8 +26,8 @@ next.
 | CPU time recompiled, against the translator | `█████████████████░░░` 86% | 344% of one core against 402% (1st Floor Sickroom), 360% against 397% (Cathedral Ward, 2026-10-27) |
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
 | Functions labelled by library (2026-10-24) | `█████████████░░░░░░░` 62.7% | 151,562 of 241,821 |
-| R4 (annotations), by its steps | `███████████░░░░░░░░░` 56% | R4.1 and R4.3 done, R4.2 in progress, R4.4 and R4.5 not started |
-| Functions named (R4, 2026-10-28) | `░░░░░░░░░░░░░░░░░░░░` 0.05% | 148 of 241,821 (libGnm's command buffer methods; the engine's draw methods, state setters, mesh, model, material and lighting code) |
+| R4 (annotations), by its steps | `████████████░░░░░░░░` 60% | R4.1, R4.2 and R4.3 done, R4.4 and R4.5 not started |
+| Functions named (R4, 2026-10-28) | `░░░░░░░░░░░░░░░░░░░░` 0.05% | 156 of 241,821 (libGnm's command buffer methods; the engine's draw methods, state setters, mesh, model, material and lighting code) |
 
 Every function is generated; the ones left to the translator are the 660 import stubs, the 130
 functions that call `setjmp`, and 58 that the game's patches (56) or the runtime's live switches
