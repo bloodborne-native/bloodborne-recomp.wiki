@@ -16,10 +16,12 @@ Generated from [Recompilation](Recompilation): its milestones and progress.
 **Now and next.** The recompiler's milestones are done; the game runs on the recompiled library,
 which the launcher builds on the player's device. Next, in the app's
 [roadmap](https://github.com/bloodborne-native/bloodborne-mac/blob/main/docs/ROADMAP.md) order:
-the native renderer's N6, which uses R4's names (bloodborne-runtime), then the generator's CPU
-work here: flags only where they are read, a function's own stack frame as host locals when its
-address never escapes, and memory ordering kept only around the engine's synchronization (its
-measured ceiling is in "Where the CPU time goes").
+the CPU work here. Its first plan is measured ("Where the CPU time goes"): clang already drops the
+flags nothing reads, and plain accesses to private frames gain nothing. Next: the runtime's share
+of the game's main thread (about 11% of its busy time in Cathedral Ward: `rc_call` 5%, host calls
+3.5%, code left to the translator 2.5%); then, with the maintainer's conditions (the generator's
+analysis, a safety case and a long play session), memory ordering kept only around the engine's
+synchronization.
 
 ## Progress
 
