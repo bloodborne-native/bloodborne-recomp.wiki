@@ -466,6 +466,7 @@ one core against 402% at the 1st Floor Sickroom lamp (about 1,283 draws a frame)
 | `rc_call` without thread-local storage | the per-call filter and counter read TLS; now a leaf with the slow paths out of line | about 4 points |
 | Copying only the registers that need it around calls | 39 copies a call became 23; code 26% smaller | 373% to 344% |
 | Jump tables bounded across blocks (307 more, 3,663 in all); six more C library calls on the host (`strncmp`, `strchr`, `strstr`, `exp2f`, `wcschr`, `wcscmp`) | 69,600 calls a second into the translator became 40,300 (Cathedral Ward) | 342% to 339% |
+| Jump tables with code between the `add` and the `jmp`, a copied table register, or the `lea` hoisted out of a loop (99 more, 3,762 in all; 155,000 instructions the generator had never reached, 1.4% of the code, now in C) | 40,300 calls a second into the translator became 30,300; the generator counts its tables and the indirect jumps left (9,231, tail calls through registers among them) | measured with the next change |
 
 **Tried without a measurable gain,** left out: a cache at each indirect call site (it took 7.8 of
 11.4 million calls a second off `rc_call`; what `rc_call` costs is its indirect jump); vector
@@ -482,6 +483,11 @@ ordinary accesses. Neither the frame (no gain) nor the vector barriers (about 2%
 leaves the scalar accesses to shared memory, where no analysis in the generator can tell which ones
 another thread reads.
 
-**Open:** the calls that still go into the translator (about 565,000 a second at the Sickroom;
-`BB_RECOMP_TARGETS=1` names them), and the library running about 0.5 FPS under the translator at
+**Open:** the calls that still go into the translator (9,400 a second in Cathedral Ward, from 69,600 before
+the jump-table rules and the host C library calls: nearly all the game's operator new and delete,
+which run its own heap;
+`BB_RECOMP_TARGETS=1` names them, and the host functions behind the import stubs: in Cathedral
+Ward about 2.5 million calls a second, 85% of them to functions taking only integers: `memcpy`
+560,000, `ldiv` 520,000, `memset` 215,000, the mutex lock and unlock 190,000 each, `thread_self`
+157,000; then `powf`, `sinf`/`cosf` and `modff` with floats), and the library running about 0.5 FPS under the translator at
 the Sickroom (38.0 against 38.6), not explained.
