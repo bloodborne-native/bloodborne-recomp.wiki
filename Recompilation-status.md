@@ -18,7 +18,7 @@ which the launcher builds on the player's device. Next, in the app's
 [roadmap](https://github.com/bloodborne-native/bloodborne-mac/blob/main/docs/ROADMAP.md) order:
 the CPU work here. Its first plan is measured ("Where the CPU time goes"): clang already drops the
 flags nothing reads, and plain accesses to private frames gain nothing. Next: the runtime's share
-of the game's main thread (about 11% of its busy time in Cathedral Ward: `rc_call` 5%, host calls
+of the game's main thread (about 11% of its busy time in Iosefka's Clinic: `rc_call` 5%, host calls
 3.5%, code left to the translator 2.5%); then, with the maintainer's conditions (the generator's
 analysis, a safety case and a long play session), memory ordering kept only around the engine's
 synchronization.
@@ -32,7 +32,7 @@ synchronization.
 | Functions recompiled, running in the game | `████████████████████` 99.7% | 240,978 of 241,821 |
 | Instructions recompiled | `███████████████████░` 96.4% | 10,861,735 of 11,268,132 |
 | Instructions in plain C (of those recompiled) | `████████████████████` 99.1% | 10,761,111 of 10,861,735 |
-| CPU time recompiled, against the translator | `█████████████████░░░` 86% | 344% of one core against 402% (1st Floor Sickroom), 360% against 397% (Cathedral Ward, 2026-10-27) |
+| CPU time recompiled, against the translator | `█████████████████░░░` 86% | 344% of one core against 402% (1st Floor Sickroom), 360% against 397% (Iosefka's Clinic, 2026-10-27) |
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
 | Functions labelled by library (2026-10-24) | `█████████████░░░░░░░` 62.7% | 151,562 of 241,821 |
 | R4 (annotations), by its steps | `████████████████████` 100% | R4.1 to R4.5 done |
