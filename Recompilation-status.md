@@ -9,7 +9,7 @@ is translated any more. This repository owns two:
 
 | Layer | Native | Where it stands | Next |
 |---|---|---|---|
-| [The game's code](Layer-game-code) | 96% `███████████████████░` | Recompiled and built on the player's device; opt-in, the translator is the default | Making the library the default; the runtime's share of the game's main thread (about 11% of its busy time in Iosefka's Clinic: `rc_call` 5%, host calls 3.5%, code left to the translator 2.5%) |
+| [The game's code](Layer-game-code) | 96% `███████████████████░` | Recompiled and built on the player's device; opt-in, the translator is the default | The runtime's share of the game's main thread (about 11% of its busy time in Iosefka's Clinic: `rc_call` 5%, host calls 3.5%, code left to the translator 2.5%) |
 | [x86 memory ordering](Layer-memory-ordering) | 0% `░░░░░░░░░░░░░░░░░░░░` | Kept on every access | Only around the engine's synchronization, with the maintainer's conditions: the generator's analysis, a safety case and a long play session |
 
 Measured with little or no gain ("Where the CPU time goes"): clang already drops the flags nothing
