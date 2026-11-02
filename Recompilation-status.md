@@ -29,7 +29,7 @@ reads, and plain accesses to private frames gain nothing. The order of the work:
 | Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.5% | 933 of 179,698 |
 | Functions labelled by library (2026-11-02) | `███████████████████░` 95.5% | 171,706 of 179,698 |
 | Functions named by hand (2026-11-02) | `░░░░░░░░░░░░░░░░░░░░` 0.2% | 854 of 179,698, 228 sure and 626 guesses (libGnm's command buffer methods; the engine's draw methods, state setters, mesh, model, material and lighting code; the synchronization primitives; the busiest functions; texture repositories) |
-| Functions placed, of those to understand (2026-11-02) | `████████████████░░░░` 80% | 48,346 of 59,867 longer than five instructions, in FromSoftware's code or not labelled yet |
+| Functions placed, of those to understand (2026-11-02) | `████████████████░░░░` 80% | 48,492 of 59,867 longer than five instructions, in FromSoftware's code or not labelled yet |
 | Functions identified, of the target (2026-11-02) | `██████████░░░░░░░░░░` 51% | about 30,000 of about 58,000: 2,427 with the game's own name, 27,558 with a known role, much of that compiler and template code |
 
 Every function is generated; the ones left to the translator are the 660 import stubs, the 130
