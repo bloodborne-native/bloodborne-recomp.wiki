@@ -18,17 +18,17 @@ reads, and plain accesses to private frames gain nothing. The order of the work:
 
 ## Progress
 
-*Updated 2026-10-28.* The game's executable has 241,821 functions, about 11.3 million instructions.
+*Updated 2026-11-02.* The game's executable has 179,698 functions, about 10.7 million instructions.
 
 | | Progress | |
 |---|---|---|
-| Functions recompiled, running in the game | `████████████████████` 99.7% | 240,978 of 241,821 |
-| Instructions recompiled | `███████████████████░` 96.4% | 10,861,735 of 11,268,132 |
-| Instructions in plain C (of those recompiled) | `████████████████████` 99.1% | 10,761,111 of 10,861,735 |
+| Functions recompiled, running in the game | `████████████████████` 99.9% | 181,521 of 181,570, with the modules |
+| Instructions recompiled | `███████████████████░` 96.2% | 10,284,725 of 10,691,122 |
+| Instructions in plain C (of those recompiled) | `████████████████████` 99% | |
 | CPU time recompiled, against the translator | `█████████████████░░░` 86% | 344% of one core against 402% (1st Floor Sickroom), 360% against 397% (Iosefka's Clinic, 2026-10-27) |
-| Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.4% | 933 of 241,821 |
-| Functions labelled by library (2026-10-24) | `█████████████░░░░░░░` 62.7% | 151,562 of 241,821 |
-| Functions named (2026-11-02) | `░░░░░░░░░░░░░░░░░░░░` 0.1% | 268 of 241,821 (libGnm's command buffer methods; the engine's draw methods, state setters, mesh, model, material and lighting code; the synchronization primitives; the busiest functions) |
+| Functions checked call by call (recordings) | `░░░░░░░░░░░░░░░░░░░░` 0.5% | 933 of 179,698 |
+| Functions labelled by library (2026-11-02) | `█████████████████░░░` 82.8% | 148,858 of 179,698 |
+| Functions named (2026-11-02) | `░░░░░░░░░░░░░░░░░░░░` 0.2% | 312 of 179,698 (libGnm's command buffer methods; the engine's draw methods, state setters, mesh, model, material and lighting code; the synchronization primitives; the busiest functions) |
 
 Every function is generated; the ones left to the translator are the 660 import stubs, the 130
 functions that call `setjmp`, and 53 that the game's patches (51) or the runtime's live switches
