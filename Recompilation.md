@@ -257,6 +257,25 @@ longer than five instructions. Of the 90,259 not labelled yet, 51,117 are longer
 their neighbours about half are FromSoftware's. So the target is about 85,000 functions, an estimate
 because the labels are approximate.
 
+**What the executable gives by itself.** `tools/recomp/names.py` finds 5,944 vtables in the data and
+the functions that write them, which places 43,481 functions in classes without reading them, and
+spreads to a class's helpers through the call graph. Messages name few functions directly (about 580),
+and only 61 classes have a name that holds up: the class names in messages mostly belong to singletons
+other classes use. The names it writes stay with the player's copy; what is checked goes in
+`annotations/functions.tsv`.
+
+**The class tree.** A constructor calling its parent's, and slots two vtables share, give the parents of
+1,321 classes. The largest family, 603 classes, stands on a Dantelion2 root object that releases itself
+to its heap.
+
+**Singletons and `this`.** FD4's singletons assert on their global and say their class's name, which
+ties 157 globals to 141 classes. A function called on one, or called with a method's first argument,
+may be a method of that class, and the linker keeps a file's functions together, so neighbours follow.
+These are placements, not understanding. A first rule, on one call, was wrong for four of seven functions
+read by hand: a singleton passed to a mutex or a container says nothing of what those are. With two
+calls required, and a function's own messages winning, none of eight read was clearly wrong, about four
+looked right and four could not be told from the code: small functions rarely show their class.
+
 **Public source as a reference.** Names can come from public source. zlib's `inflate` (1.2.7, and a
 second copy) is known by its messages. The script VM is Havok Script (`hksObject.cpp`, `ksTable`), built
 around Lua and with a `Lua 5.0.2` string, not plain Lua or LuaPlus: 62 of its functions hold messages of
